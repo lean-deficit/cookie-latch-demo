@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Куки внутри iframe</title>
+  <style>
+    :root { color-scheme: light dark; font: 16px/1.5 system-ui, sans-serif; }
+    * { box-sizing: border-box; }
+    body { max-width: 1100px; margin: 2rem auto; padding: 0 1rem; }
+    h1, h2 { line-height: 1.2; }
+    h1 { font-size: 1.8rem; margin: 0; }
+    h2 { font-size: 1.15rem; }
+    code { overflow-wrap: anywhere; }
+    #origins { margin-top: .5rem; }
+    form, section { border: 1px solid GrayText; border-radius: .75rem; padding: 1rem; margin-top: 1rem; }
+    .control { display: grid; gap: .25rem; min-width: 0; }
+    .options { display: grid; gap: .75rem; margin-top: .75rem; grid-template-columns: repeat(auto-fit, minmax(min(230px, 100%), 1fr)); }
+    select, button { font: inherit; padding: .35rem .55rem; max-width: 100%; }
+    #preset { width: min(100%, 44rem); }
+    .scroll { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; text-align: left; }
+    th, td { border-bottom: 1px solid GrayText; padding: .45rem; vertical-align: top; }
+    th[scope="row"] { font-weight: 500; }
+    #trace { min-width: 45rem; }
+    #trace td { font-size: .875rem; }
+    #trace th:first-child { min-width: 10rem; }
+    #trace code { word-break: break-word; }
+    iframe { width: 100%; min-height: 12rem; border: 1px solid GrayText; border-radius: .5rem; }
+    .actions { display: flex; flex-wrap: wrap; align-items: center; gap: .8rem; margin-top: .75rem; }
+    a { color: LinkText; }
+    [hidden] { display: none !important; }
+  </style>
+  <script type="module" src="/app.mjs"></script>
+</head>
+<body>
+  <main>
+    <h1>Куки внутри iframe</h1>
+    <p id="origins"></p>
+    <form id="scenario">
+      <label class="control">Готовый сценарий <select id="preset"></select></label>
+      <div class="options">
+        <label class="control">Маршрут
+          <select name="navigation">
+            <option value="redirect">Редирект 302 с Туту</option>
+            <option value="message">postMessage и новая навигация iframe</option>
+            <option value="direct">Прямой вход в AlfaID</option>
+            <option value="tab">Туту в новой вкладке</option>
+            <option value="passport-direct">Паспорт напрямую в iframe АО</option>
+            <option value="passport-nested">Паспорт во вложенном iframe Туту</option>
+            <option value="passport-other-site">Паспорт в iframe новой вкладки Туту</option>
+          </select>
+        </label>
+        <label class="control">Проверять до
+          <select name="ending">
+            <option value="login">Запроса /login AlfaID</option>
+            <option value="partner">Защищённой страницы Туту</option>
+            <option value="passport-probe" disabled>Запроса /probe Паспорта</option>
+          </select>
+        </label>
+        <label class="control">Шаг Паспорта
+          <select name="passport">
+            <option value="skip">Без Паспорта</option>
+            <option value="existing">Уже выданная кука</option>
+            <option value="redirect">Выдать куку в ответе 302</option>
+            <option value="interactive">Выдать куку после страницы входа</option>
+          </select>
+        </label>
+      </div>
+      <h2>Атрибуты кук</h2>
+      <div class="scroll">
+        <table>
+          <thead><tr><th scope="col">Кука</th><th scope="col">Partitioned</th><th scope="col">SameSite</th></tr></thead>
+          <tbody id="cookies"></tbody>
+        </table>
+      </div>
+      <div class="actions">
+        <button id="prepare" type="submit" disabled>Подготовить прогон</button>
+        <a id="seed" hidden>Выдать куку Паспорта в мейнфрейме</a>
+      </div>
+      <p id="status" role="status">Загружаю настройки…</p>
+    </form>
+    <section aria-labelledby="sheet-title">
+      <h2 id="sheet-title">Миниапп</h2>
+      <iframe id="sheet" title="Iframe миниаппа АО" hidden></iframe>
+      <p id="sheet-empty">Подготовь прогон, чтобы открыть iframe.</p>
+    </section>
+    <section aria-labelledby="trace-title">
+      <h2 id="trace-title">Сетевой трейс</h2>
+      <div class="scroll">
+        <table id="trace">
+          <thead><tr><th scope="col">Запрос</th><th scope="col">Статус</th><th scope="col">Контекст</th><th scope="col">Пришло в Cookie</th><th scope="col">Ответ сервера</th></tr></thead>
+          <tbody id="events"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+</body>
+</html>
